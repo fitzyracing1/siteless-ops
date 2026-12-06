@@ -1,17 +1,18 @@
 #!/usr/bin/env node
 // One-command setup:  npm run setup [-- --data-dir DIR] [--skip-tests]
 //  1. checks Node.js (node:sqlite needs >= 22.13)
-//  2. creates the data dir (mode 0700) and runs the service's own setup step, if any
-//  3. self-test: the unit tests, then a real stdio MCP handshake on a throwaway DB
-//  4. prints the MCP host config for Grok Bot (or any MCP client)
-// Idempotent. Opens no network port, needs no secrets, writes only inside the data dir.
-import { mkdirSync, chmodSync, mkdtempSync, rmSync } from 'node:fs';
+//  2. installs @fitzyracing/siteless-core if node_modules does not already have it
+//  3. creates the data dir (mode 0700) and runs the service's own setup step, if any
+//  4. self-test: the unit tests, then a real stdio MCP handshake on a throwaway DB
+//  5. prints the MCP host config for Grok Bot (or any MCP client)
+// Idempotent. Opens no network port, needs no secrets. Writes the data dir and,
+// when the core is not already present, node_modules (and package-lock.json if npm install is used).
+import { mkdirSync, chmodSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { homedir, tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { probeMcp, MCP_ENTRY } from './mcp-probe.mjs';
-import { SERVICE } from '../src/app.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -20,14 +21,27 @@ export function nodeOk(version = process.versions.node) {
   return maj > 22 || (maj === 22 && min >= 13);
 }
 
-export function mcpConfig(dataDir) {
-  return { mcpServers: { [`siteless-${SERVICE.name}`]: { command: 'node', args: ['--disable-warning=ExperimentalWarning', MCP_ENTRY], env: { SITELESS_DATA_DIR: dataDir } } } };
+export function mcpConfig(dataDir, serviceName) {
+  return { mcpServers: { [`siteless-${serviceName}`]: { command: 'node', args: ['--disable-warning=ExperimentalWarning', MCP_ENTRY], env: { SITELESS_DATA_DIR: dataDir } } } };
+}
+
+/** Install @fitzyracing/siteless-core if node_modules does not already have it (symlink or npm install). */
+export function ensureCore(root = ROOT) {
+  const pkg = join(root, 'node_modules', '@fitzyracing', 'siteless-core', 'package.json');
+  if (existsSync(pkg)) return '@fitzyracing/siteless-core already available';
+  const lock = existsSync(join(root, 'package-lock.json'));
+  const args = lock ? ['ci', '--no-audit', '--no-fund'] : ['install', '--no-audit', '--no-fund'];
+  const r = spawnSync('npm', args, { cwd: root, encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`npm ${args[0]} failed (need @fitzyracing/siteless-core@0.1.0):\n${((r.stderr || '') + (r.stdout || '')).slice(-2000)}`);
+  return `npm ${args[0]}: @fitzyracing/siteless-core`;
 }
 
 export async function setup({ dataDir, skipTests = false, log = console.log, env = process.env } = {}) {
   const steps = [];
   if (!nodeOk()) throw new Error(`Node.js ${process.versions.node} is too old; install Node 22.13 or newer (node:sqlite is required)`);
   steps.push(`node ${process.versions.node} ok`);
+  steps.push(ensureCore(ROOT));
+  const { SERVICE } = await import(pathToFileURL(join(ROOT, 'src', 'app.mjs')).href);
   const dir = resolve(dataDir || env.SITELESS_DATA_DIR || join(homedir(), '.siteless'));
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   try { chmodSync(dir, 0o700); } catch { /* not the owner: leave it */ }
@@ -48,7 +62,7 @@ export async function setup({ dataDir, skipTests = false, log = console.log, env
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
-  const config = mcpConfig(dir);
+  const config = mcpConfig(dir, SERVICE.name);
   log(steps.map((s) => `✔ ${s}`).join('\n'));
   log('\nAdd this MCP server to your Grok Bot (or any MCP host). It runs over stdio: no port, no website.\n');
   log(JSON.stringify(config, null, 2));

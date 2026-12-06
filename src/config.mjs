@@ -5,7 +5,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { dataDir } from '../vendor/siteless-core/index.mjs';
+import { dataDir } from '@fitzyracing/siteless-core';
 
 const HOST_KEYS = new Set(['transport', 'ssh_host', 'description', 'commands']);
 const CMD_KEYS = new Set(['argv', 'mode', 'description', 'params', 'timeout_ms']);

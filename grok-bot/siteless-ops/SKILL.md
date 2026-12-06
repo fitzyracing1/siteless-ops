@@ -10,7 +10,7 @@ description: >-
 A server control plane with no admin panel. Only commands named in a per-host allowlist can run. Read-only commands run when asked. Commands that change a host become a request that runs only after the owner approves that exact request. Every step is in the hash-chained audit log.
 
 ## Where it lives
-- Checkout: `/workspace/siteless-ops` (clone it if missing: `git clone https://github.com/fitzyracing1/siteless-ops /workspace/siteless-ops`). Needs Node 22.13 or newer; no npm dependencies.
+- Checkout: `/workspace/siteless-ops` (clone it if missing: `git clone https://github.com/fitzyracing1/siteless-ops /workspace/siteless-ops`). Needs Node 22.13 or newer. One npm dependency: `@fitzyracing/siteless-core@0.1.0` (installed by `npm ci` or `npm run setup`).
 - Data: one local SQLite file, `~/.siteless/ops.db` (or `SITELESS_DATA_DIR`), with an append-only, hash-chained action log.
 - Run a command: `cd /workspace/siteless-ops && npm run --silent cli -- <command> --arg value`. Output is JSON. Array and object arguments take JSON, e.g. `--items '[{"sku":"TEE","qty":1}]'`.
 - If your host can add a local stdio MCP server, `npm run setup` prints the config; the tools are the same as the CLI commands. There is no website and no network port either way.

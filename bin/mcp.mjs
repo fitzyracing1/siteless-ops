@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // stdio MCP server. No network listener: the MCP host starts this process.
-import { serve } from '../vendor/siteless-core/index.mjs';
+import { serve } from '@fitzyracing/siteless-core';
 import { createApp, defaultDbPath, VERSION } from '../src/app.mjs';
 
 const { registry, service } = createApp();

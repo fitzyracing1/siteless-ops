@@ -4,7 +4,7 @@
 // hash-chained audit log. Execution is dry-run unless SITELESS_OPS_EXECUTE=live.
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { logAction, plain, str, num, obj, enumOf, owner, clip, plainAll } from '../vendor/siteless-core/index.mjs';
+import { logAction, plain, str, num, obj, enumOf, owner, clip, plainAll } from '@fitzyracing/siteless-core';
 import { loadConfig, buildArgv, plan, configHash, opsConfigPath, validateConfig, STARTER_OPS } from './config.mjs';
 import { realRunner } from './runner.mjs';
 
