@@ -1,0 +1,11 @@
+siteless-ops
+Copyright (c) 2026 Joshua Almeida
+Licensed under the MIT License (see LICENSE).
+
+vendor/siteless-core/ is the siteless core (https://github.com/fitzyracing1/siteless),
+Copyright (c) 2026 Joshua Almeida, MIT License, copied unchanged at the version
+in vendor/siteless-core/CORE_VERSION.json. Parts of that core (the X publisher,
+the hash-chained action log, the stdio MCP server and CLI parser) come from
+fitzyracing1/universal-social, Copyright (c) 2026 Joshua Almeida, MIT License.
+
+No npm dependencies. Not affiliated with or endorsed by X Corp. or xAI.
