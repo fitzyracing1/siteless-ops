@@ -1,0 +1,19 @@
+{
+  "name": "siteless-ops",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Server control with no admin panel: an allowlist of commands per host over your own SSH setup, read-only checks on request, changes only after you approve each one.",
+  "license": "MIT",
+  "author": "Joshua Almeida",
+  "type": "module",
+  "bin": { "siteless-ops": "bin/cli.mjs", "siteless-ops-mcp": "bin/mcp.mjs" },
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning bin/mcp.mjs",
+    "cli": "node --disable-warning=ExperimentalWarning bin/cli.mjs",
+    "setup": "node --disable-warning=ExperimentalWarning scripts/setup.mjs",
+    "templates": "node scripts/build-templates.mjs",
+    "templates:check": "node scripts/build-templates.mjs --check",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.mjs\""
+  }
+}

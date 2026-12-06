@@ -1,0 +1,5 @@
+{
+  "profile": { "name": "Siteless Ops", "description": "Server control with no admin panel: an allowlist of commands per host over your own SSH setup, read-only checks on request, changes only after you approve each one." },
+  "skills": ["siteless-ops", "siteless-ops-getting-started"],
+  "gettingStarted": "siteless-ops-getting-started"
+}

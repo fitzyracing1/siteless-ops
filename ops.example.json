@@ -1,0 +1,37 @@
+{
+  "hosts": {
+    "local": {
+      "transport": "local",
+      "description": "This machine",
+      "commands": {
+        "uptime": { "argv": ["uptime"], "mode": "read" },
+        "disk-free": { "argv": ["df", "-h"], "mode": "read" }
+      }
+    },
+    "web-1": {
+      "transport": "ssh",
+      "ssh_host": "web-1",
+      "description": "Alias from ~/.ssh/config. Keys stay in ~/.ssh and your ssh agent, never here.",
+      "commands": {
+        "uptime": { "argv": ["uptime"], "mode": "read" },
+        "service-status": {
+          "argv": ["systemctl", "status", "{unit}", "--no-pager"],
+          "mode": "read",
+          "params": { "unit": "(nginx|app)\\.service" }
+        },
+        "recent-logs": {
+          "argv": ["journalctl", "-u", "{unit}", "-n", "100", "--no-pager"],
+          "mode": "read",
+          "params": { "unit": "(nginx|app)\\.service" }
+        },
+        "restart-service": {
+          "argv": ["sudo", "-n", "systemctl", "restart", "{unit}"],
+          "mode": "change",
+          "description": "Needs a sudoers rule on the host allowing exactly this command without a password.",
+          "params": { "unit": "(nginx|app)\\.service" },
+          "timeout_ms": 60000
+        }
+      }
+    }
+  }
+}

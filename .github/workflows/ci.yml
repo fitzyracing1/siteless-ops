@@ -1,0 +1,41 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --version
+      - name: Tests (service, MCP, setup, Grok Bot template, no-listener, no-secrets)
+        run: npm test
+      - name: Grok Bot template in sync with SKILL.md files
+        run: npm run templates:check
+      - name: One-command setup (twice, to prove it is idempotent)
+        run: |
+          npm run --silent setup -- --data-dir "$RUNNER_TEMP/siteless"
+          npm run --silent setup -- --data-dir "$RUNNER_TEMP/siteless" --skip-tests
+      - name: CLI smoke test (dry-run only; no X, no payments, no real hosts)
+        env:
+          SITELESS_DATA_DIR: ${{ runner.temp }}/smoke
+          SITELESS_OPS_CONFIG: ops.example.json
+        run: |
+          set -e
+          cli() { npm run --silent cli -- "$@"; }
+          cli ops_run --host web-1 --command uptime | grep '"dryRun": true'
+          cli ops_request --host web-1 --command restart-service --params '{"unit":"nginx.service"}' | grep pending
+          cli siteless_audit_log --limit 50 | grep '"ok": true'
+      - name: No secrets or committed databases
+        run: |
+          ! git ls-files | grep -E '\.(db|sqlite|pem|key)$|(^|/)\.env'
+          ! git grep -nE '(AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|sk_live_[A-Za-z0-9]{10,})'
