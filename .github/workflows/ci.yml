@@ -16,6 +16,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
       - run: node --version
       - name: Tests (service, MCP, setup, Grok Bot template, no-listener, no-secrets)
         run: npm test

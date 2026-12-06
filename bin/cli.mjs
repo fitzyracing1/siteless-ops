@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // CLI mirror of the MCP tools:  npm run --silent cli -- <command> [--arg value ...]
-import { parseArgs, helpText } from '../vendor/siteless-core/index.mjs';
+import { parseArgs, helpText } from '@fitzyracing/siteless-core';
 import { createApp, defaultDbPath } from '../src/app.mjs';
 
 async function main() {

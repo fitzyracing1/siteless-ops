@@ -1,6 +1,6 @@
-// Wires the vendored siteless core to this one service.
+// Wires @fitzyracing/siteless-core to this one service.
 import { join } from 'node:path';
-import { buildRegistry, dataDir } from '../vendor/siteless-core/index.mjs';
+import { buildRegistry, dataDir } from '@fitzyracing/siteless-core';
 import service from './service.mjs';
 
 export const SERVICE = service;
